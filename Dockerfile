@@ -3,9 +3,9 @@
 # uv's official image holds just the uv and uvx binaries. It is declared as a
 # stage so it is pinned by version and digest like the base images below.
 # https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
-FROM cgr.dev/chainguard/node:latest-dev@sha256:c29ceec5977bc1a11e164ce1799c7295d77055591b136c77ae22eacb840d8825 AS frontend-builder
+FROM cgr.dev/chainguard/node:latest-dev@sha256:c5d4ac08dfdcb285b945424eb0c2fe1c1e6b2f5d48074fb47401324c84122b51 AS frontend-builder
 
 USER root
 
@@ -26,7 +26,7 @@ COPY vite.config.js ./
 RUN npm run build
 
 # Python application stage
-FROM python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 # PATH puts the project virtualenv first, so `python` and `gunicorn` below are
 # the installed ones and nothing has to resolve dependencies at container start.
