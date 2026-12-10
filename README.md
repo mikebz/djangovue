@@ -238,7 +238,7 @@ The CI, Security, and CodeQL workflows run on pushes and pull requests to `maste
 #### **Claude Code Review** (`claude-review.yml`)
 - Runs automated pull request reviews on non-draft pull requests from branches
   in this repository (skipping forks and bot PRs) using
-  `anthropics/claude-code-action` pointed at Meta's `muse-ember-1.0`
+  `anthropics/claude-code-action` pointed at Meta's `muse-ember-1.1`
   model.
 - Requires a `MUSE_API_KEY` secret under repository **Settings → Secrets and
   variables → Actions** (this is a CI-only secret, not a Django setting in
