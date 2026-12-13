@@ -68,9 +68,6 @@ jobs:
       - name: Check repository conventions
         run: make conventions-check
 
-      - name: Lint shell scripts
-        run: make shell-check
-
       - name: Install hadolint
         env:
           HADOLINT_VERSION: v2.16.1
@@ -215,7 +212,7 @@ jobs:
             ## What to Review
             Concrete, substantive issues only. Prior CI stages have already verified:
             - `ruff` lint and formatting, and strict `mypy` (`django-stubs`).
-            - `shellcheck` on `scripts/*.sh`, `hadolint`, and `Dockerfile` digest-pinning / non-root `USER` checks.
+            - `hadolint` and `Dockerfile` digest-pinning / non-root `USER` checks (`scripts/check_dockerfile.py`).
             - Mechanical `AGENTS.md` conventions (`scripts/check_conventions.py`: 50-char function names, no direct `os.environ`/`os.getenv` in app code under `djangovue/`, `backend/`, or `manage.py` outside `djangovue/env.py` and `backend/tests/` — `scripts/` is exempt for E2E harnesses — no top-level `def test_*` functions in `backend/tests/`, and single root `AGENTS.md`).
             - Frontend build, Django system and migration checks (`makemigrations --check`), the test suite + doctests, e2e checks, and Docker build + smoke tests.
 

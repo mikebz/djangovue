@@ -223,7 +223,7 @@ Inline scripts and styles of your own should carry the per-request nonce, which
 The CI and CodeQL workflows run on pushes and pull requests to `master`; Security runs on a weekly schedule and on manual dispatch.
 
 #### **Continuous Integration** (`ci.yml`)
-- **Static Checks**: runs first with no Node.js or Docker build — Ruff (`make lint`), strict mypy (`make typecheck`), `AGENTS.md` convention checks (`make conventions-check`), `shellcheck` (`make shell-check`), and `hadolint` + Dockerfile invariant checks (`make dockerfile-check`).
+- **Static Checks**: runs first with no Node.js or Docker build — Ruff (`make lint`), strict mypy (`make typecheck`), `AGENTS.md` convention checks (`make conventions-check`), and `hadolint` + Dockerfile invariant checks (`make dockerfile-check`).
 - **Tests and E2E** (after Static Checks): frontend build, Django system and migration checks, the test suite and doctests, and end-to-end checks (`make check test e2e`).
 - **Docker Build** (after Static Checks): builds the production image and runs the container smoke test (`scripts/e2e_docker_smoke.py`).
 - **Code Review** (after Static Checks, Tests and E2E, and Docker Build): runs automated pull request reviews on non-draft, non-markdown pull requests from branches in this repository (skipping forks and bot PRs) using `anthropics/claude-code-action` pointed at Meta's `muse-ember-1.1` model. Requires a `MUSE_API_KEY` secret under repository **Settings → Secrets and variables → Actions** (this is a CI-only secret, not a Django setting in `.env.example`); if the secret is missing, the review job fails.
