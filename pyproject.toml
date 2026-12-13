@@ -72,6 +72,7 @@ files = [
     "djangovue",
     "manage.py",
     "scripts/check_conventions.py",
+    "scripts/check_dockerfile.py",
     "scripts/e2e_docker_smoke.py",
     "scripts/e2e_server_smoke.py",
     "scripts/e2e_vite_dev_check.py",
