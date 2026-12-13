@@ -16,7 +16,7 @@ the rules about how to make a change here, see `AGENTS.md`.
 | `djangovue/` | Project configuration: settings, URL root, WSGI/ASGI entry points, shared helpers |
 | `backend/` | The Django app: views, URLs, middleware, templates, tests |
 | `frontend/` | Vue source (`js/`), shared styles (`css/`) and image assets, built by Vite into `frontend/dist/` |
-| `scripts/` | End-to-end checks invoked by `make e2e` |
+| `scripts/` | Static convention and Dockerfile checks, plus end-to-end checks invoked by `make e2e` and `make docker-smoke` |
 
 `manage.py` and `djangovue/cli.py` are the same entry point twice. `cli.py` is
 installed as the `manage` console script through `[project.scripts]` in

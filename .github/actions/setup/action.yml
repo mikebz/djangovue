@@ -21,7 +21,7 @@ runs:
   using: composite
   steps:
     - name: Install uv and Python ${{ inputs.python-version }}
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         python-version: ${{ inputs.python-version }}
@@ -32,7 +32,7 @@ runs:
 
     - name: Setup Node.js ${{ inputs.node-version }}
       if: inputs.node == 'true'
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ inputs.node-version }}
         cache: npm
