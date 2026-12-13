@@ -45,8 +45,8 @@ jobs:
           git -c core.quotePath=false diff --name-only --no-renames -z "${BASE_SHA}...${HEAD_SHA}" > "$diff_file"
           has_code=false
           while IFS= read -r -d '' f; do
-            case "$f" in
-              *.md) ;;
+            case "${f,,}" in
+              *.md|*.markdown) ;;
               *)
                 has_code=true
                 break
@@ -87,6 +87,9 @@ jobs:
       - name: Check Dockerfile
         run: make dockerfile-check
 
+  # `test` and `docker` intentionally run on every PR (including markdown-only
+  # PRs) rather than skipping via `has_code`, so required status checks always
+  # report instead of hanging; `has_code` gates only the LLM `review` job.
   test:
     name: Tests and E2E
     needs: static-checks
@@ -169,8 +172,11 @@ jobs:
 
       - name: Review PR with Meta Muse Ember
         id: review
-        # Track @v1 rather than a commit SHA so patch fixes from Anthropic roll
-        # in automatically.
+        # Intentionally track @v1 rather than a commit SHA so Anthropic's v1
+        # security and compatibility patch fixes roll in automatically; we
+        # accept the tag-tracking trade-off on this write-capable job because
+        # access is bounded to same-repo non-draft PRs with only
+        # pull-requests: write and a review-only MUSE_API_KEY.
         uses: anthropics/claude-code-action@v1
         env:
           # Meta's Anthropic-compatible Model API; the model is set by --model.
@@ -210,7 +216,7 @@ jobs:
             Concrete, substantive issues only. Prior CI stages have already verified:
             - `ruff` lint and formatting, and strict `mypy` (`django-stubs`).
             - `shellcheck` on `scripts/*.sh`, `hadolint`, and `Dockerfile` digest-pinning / non-root `USER` checks.
-            - Mechanical `AGENTS.md` conventions (`scripts/check_conventions.py`: 50-char function names, no direct `os.environ`/`os.getenv` outside `djangovue/env.py` and tests, no top-level `def test_*` functions in `backend/tests/`, and single root `AGENTS.md`).
+            - Mechanical `AGENTS.md` conventions (`scripts/check_conventions.py`: 50-char function names, no direct `os.environ`/`os.getenv` in app code under `djangovue/`, `backend/`, or `manage.py` outside `djangovue/env.py` and `backend/tests/` — `scripts/` is exempt for E2E harnesses — no top-level `def test_*` functions in `backend/tests/`, and single root `AGENTS.md`).
             - Frontend build, Django system and migration checks (`makemigrations --check`), the test suite + doctests, e2e checks, and Docker build + smoke tests.
 
             Focus your review on what automated checks cannot catch:

@@ -4,8 +4,10 @@
 Enforces mechanical rules in CI so human and LLM reviewers can focus on logic,
 security, and architecture:
 - Every Python function and method name is at most 50 characters long.
-- Application code reads configuration through `djangovue/env.py` rather than
-  touching `os.environ` or `os.getenv` directly.
+- Application code (`djangovue/`, `backend/`, `manage.py`) reads configuration
+  through `djangovue/env.py` rather than touching `os.environ` or `os.getenv`
+  directly (`scripts/` is exempt because standalone E2E scripts pass or set
+  process environment variables for subprocesses and Django setup).
 - Test modules under `backend/tests/` define tests as methods on `TestCase`
   subclasses rather than module-level `def test_*` functions.
 - `AGENTS.md` at the repository root is the single agent instruction file.
@@ -99,12 +101,17 @@ def _is_migration_file(rel_path: str) -> bool:
 def _is_app_env_checked(rel_path: str) -> bool:
     """Return True when `rel_path` must use `djangovue/env.py` for env reads.
 
+    Standalone harnesses under `scripts/` are intentionally exempt because the
+    E2E runners configure subprocess environments and set Django environment
+    variables prior to `django.setup()`.
+
     Args:
         rel_path: POSIX path relative to the repository root.
 
     Returns:
-        True for application Python files outside `djangovue/env.py`,
-        `backend/tests/`, and `backend/migrations/`.
+        True for application Python files (`djangovue/`, `backend/`,
+        `manage.py`) outside `djangovue/env.py`, `backend/tests/`, and
+        `backend/migrations/`.
 
     """
     if rel_path == "djangovue/env.py":
@@ -180,7 +187,9 @@ def check_direct_env_access(rel_path: str, tree: ast.AST) -> list[str]:
 
     Django entry points (`asgi.py`, `cli.py`, `wsgi.py`) may call
     `os.environ.setdefault("DJANGO_SETTINGS_MODULE", ...)`, but no other direct
-    environment access is allowed outside `djangovue/env.py` and tests.
+    environment access is allowed in application code (`djangovue/`, `backend/`,
+    `manage.py`) outside `djangovue/env.py` and `backend/tests/`. Standalone
+    `scripts/` harnesses are exempt by caller filtering.
 
     Args:
         rel_path: POSIX path relative to the repository root.
@@ -198,6 +207,9 @@ def check_direct_env_access(rel_path: str, tree: ast.AST) -> list[str]:
             for alias in node.names:
                 if alias.name == "os":
                     os_aliases.add(alias.asname or alias.name)
+                elif alias.name.startswith("os.") and alias.asname is None:
+                    # `import os.path` binds the top-level `os` module name.
+                    os_aliases.add("os")
         elif isinstance(node, ast.ImportFrom) and node.module == "os":
             for alias in node.names:
                 if alias.name in ENV_ATTRS:

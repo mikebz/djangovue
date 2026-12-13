@@ -107,15 +107,15 @@ class DirectEnvironAccessCheckTest(SimpleTestCase):
     """Test enforcement that app code uses djangovue/env.py instead of os.environ."""
 
     def test_rejects_os_environ_and_getenv_in_app_code(self) -> None:
-        """Intent: direct os.environ, os.getenv, and aliased/from imports fail.
+        """Intent: direct os.environ, os.getenv, and aliased/submodule imports fail.
 
         Steps:
-            1. Create app modules using os.environ, aliased os.getenv, and
-               `from os import environ`.
+            1. Create app modules using os.environ, aliased os.getenv,
+               `from os import environ`, and `import os.path` + `os.environ`.
             2. Run check_repo on the temp repo.
 
         Verification:
-            All three direct environment accesses are reported as violations.
+            All four direct environment accesses are reported as violations.
         """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -135,9 +135,15 @@ class DirectEnvironAccessCheckTest(SimpleTestCase):
                 "backend/other.py",
                 "from os import environ\n",
             )
+            _write_file(
+                root,
+                "backend/submod.py",
+                'import os.path\nVAL = os.environ["SECRET"]\n',
+            )
             violations = check_conventions.check_repo(root)
-            self.assertEqual(len(violations), 3)
+            self.assertEqual(len(violations), 4)
             self.assertTrue(any("backend/other.py:1:" in v for v in violations))
+            self.assertTrue(any("backend/submod.py:2:" in v for v in violations))
             self.assertTrue(any("backend/views.py:2:" in v for v in violations))
             self.assertTrue(any("djangovue/settings.py:2:" in v for v in violations))
 
