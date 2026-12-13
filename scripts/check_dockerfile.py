@@ -178,7 +178,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     """
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) > 1:
+    if args in (["-h"], ["--help"]):
+        print("usage: check_dockerfile.py [DOCKERFILE]")
+        return 0
+    if len(args) > 1 or (args and args[0].startswith("-")):
         print("usage: check_dockerfile.py [DOCKERFILE]", file=sys.stderr)
         return 1
 
