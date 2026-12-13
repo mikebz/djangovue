@@ -122,8 +122,8 @@ make migrate        # Run migrations
 make test           # Run tests
 make lint           # Run code linter (ruff)
 make format         # Format code (ruff)
-make check          # Run Django system checks
-make verify         # Run lint, checks, tests, and e2e
+make check          # Run Django system and migration checks
+make verify         # Run lint, static checks, tests, and e2e
 ```
 
 ### Frontend commands:
@@ -220,29 +220,19 @@ Inline scripts and styles of your own should carry the per-request nonce, which
 
 ### GitHub Actions Workflows
 
-The CI, Security, and CodeQL workflows run on pushes and pull requests to `master`; Claude Code Review runs on pull requests.
+The CI and CodeQL workflows run on pushes and pull requests to `master`; Security runs on a weekly schedule and on manual dispatch.
 
 #### **Continuous Integration** (`ci.yml`)
-- **Lint and Type Check**: Ruff and mypy (`make lint typecheck`)
-- **Tests and E2E**: frontend build, Django system checks, the test suite,
-  and the end-to-end checks (`make check test e2e`)
-- **Docker Build**: builds the production image
+- **Static Checks**: runs first with no Node.js or Docker build — Ruff (`make lint`), strict mypy (`make typecheck`), `AGENTS.md` convention checks (`make conventions-check`), `shellcheck` (`make shell-check`), and `hadolint` + Dockerfile invariant checks (`make dockerfile-check`).
+- **Tests and E2E** (after Static Checks): frontend build, Django system and migration checks, the test suite and doctests, and end-to-end checks (`make check test e2e`).
+- **Docker Build** (after Static Checks): builds the production image and runs the container smoke test (`scripts/e2e_docker_smoke.py`).
+- **Code Review** (after Static Checks, Tests and E2E, and Docker Build): runs automated pull request reviews on non-draft, non-markdown pull requests from branches in this repository (skipping forks and bot PRs) using `anthropics/claude-code-action` pointed at Meta's `muse-ember-1.1` model. Requires a `MUSE_API_KEY` secret under repository **Settings → Secrets and variables → Actions** (this is a CI-only secret, not a Django setting in `.env.example`); if the secret is missing, the review job fails.
 
 #### **Security** (`security.yml`)
-- Audits the locked Python and npm dependencies with `pip-audit` and
-  `npm audit`, also weekly. Findings are reported as warnings, not failures.
+- Runs weekly (and via `workflow_dispatch`) to audit the locked Python and npm dependencies with `pip-audit` and `npm audit`. Findings are reported as warnings, not failures.
 
 #### **CodeQL** (`codeql-analysis.yml`)
-- Static analysis of the Python and JavaScript code, also weekly.
-
-#### **Claude Code Review** (`claude-review.yml`)
-- Runs automated pull request reviews on non-draft pull requests from branches
-  in this repository (skipping forks and bot PRs) using
-  `anthropics/claude-code-action` pointed at Meta's `muse-ember-1.1`
-  model.
-- Requires a `MUSE_API_KEY` secret under repository **Settings → Secrets and
-  variables → Actions** (this is a CI-only secret, not a Django setting in
-  `.env.example`); if the secret is missing, the review job fails.
+- Static analysis of the Python and JavaScript code on pushes, pull requests, and weekly.
 
 ### Dependency updates (`.github/dependabot.yml`)
 
