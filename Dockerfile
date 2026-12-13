@@ -7,6 +7,9 @@ FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b10886893
 
 FROM cgr.dev/chainguard/node:latest-dev@sha256:1641218d234fb656e09411e5ea894b1a0f41de2fd028116e71c5bf0d8f4c3782 AS frontend-builder
 
+# Build-only stage; Chainguard's node image defaults to a non-root user that
+# cannot create /app, and only frontend/dist/ is copied into the final stage.
+# hadolint ignore=DL3002
 USER root
 
 # Set working directory
@@ -35,7 +38,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
 # curl backs the HEALTHCHECK below. No compiler is installed: every Python
-# dependency ships a pure-Python wheel.
+# dependency ships a pure-Python wheel. Debian removes superseded package
+# versions from its apt repositories on security updates, so pinning an exact
+# curl version breaks builds; the base image is already pinned by digest above.
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
@@ -81,13 +87,18 @@ RUN SECRET_KEY=${BUILD_DUMMY_KEY} DEBUG=1 ALLOWED_HOSTS=localhost \
 RUN adduser --disabled-password --gecos '' appuser \
     && mkdir -p /data \
     && chown appuser:appuser /data
+# appuser is created in this image immediately above; the container does not
+# depend on host UID resolution.
+# hadolint ignore=DL3066
 USER appuser
 
 # Expose port
 EXPOSE 8000
 
 # Health check. Require HTTP 200 explicitly: `curl -f` exits 0 on 3xx
-# redirects, which would mask an HTTPS redirect on /healthz.
+# redirects, which would mask an HTTPS redirect on /healthz. Shell form is
+# intentional so $(...) command substitution runs under /bin/sh.
+# hadolint ignore=DL3025
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz)" = "200"
 

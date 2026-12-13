@@ -1,6 +1,7 @@
 # Makefile for djangovue project
 # A task runner: every recipe shells out to uv (Python) or npm (frontend).
 
+SHELL := /bin/bash
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
 
@@ -15,7 +16,7 @@
 # name them in their own rules instead, so they are checked before the frontend
 # is built.
 UV_TARGETS := install migrate makemigrations shell lint lint-fix format \
-              check typecheck test status collectstatic superuser
+              check typecheck conventions-check test status collectstatic superuser
 $(UV_TARGETS): ensure-uv .env
 
 # Targets that must render templates against the built manifest rather than
@@ -23,7 +24,8 @@ $(UV_TARGETS): ensure-uv .env
 run e2e check test: export DJANGO_VITE_DEV_MODE := 0
 
 .PHONY: help ensure-uv setup install run migrate makemigrations shell superuser \
-        collectstatic status test e2e check lint lint-fix format typecheck verify \
+        collectstatic status test e2e check lint lint-fix format typecheck \
+        conventions-check shell-check dockerfile-check verify \
         frontend-install frontend-dev frontend-watch frontend-preview frontend-build \
         prod-build docker-build docker-smoke docker-run docker-dev clean clean-all
 
@@ -73,8 +75,9 @@ status: ## Show project status and environment info
 	@echo "NPM packages: $$(test -d node_modules && echo installed || echo missing)"
 
 # Checks
-check: ## Run Django system checks
+check: ## Run Django system and migration checks
 	uv run manage check
+	uv run manage makemigrations --check --dry-run
 
 test: ## Run Django tests
 	uv run manage test
@@ -97,10 +100,36 @@ format: ## Format code (ruff)
 typecheck: ## Run static type checking with mypy
 	uv run mypy
 
+conventions-check: ## Check AGENTS.md Python and documentation conventions
+	uv run python scripts/check_conventions.py
+
+# Lint repository shell scripts with shellcheck. Requires shellcheck on PATH;
+# CI runs this in the static-checks job.
+shell-check: ## Lint shell scripts with shellcheck
+	@command -v shellcheck >/dev/null || { echo "error: shellcheck not found on PATH (install via your package manager, e.g. 'apt-get install shellcheck' or 'brew install shellcheck')" >&2; exit 1; }
+	@shopt -s nullglob; scripts=(scripts/*.sh); \
+	if [ "$${#scripts[@]}" -eq 0 ]; then echo "error: no scripts/*.sh files found" >&2; exit 1; fi; \
+	shellcheck "$${scripts[@]}"
+
+# Check Dockerfile for digest-pinned external FROM images, non-root runtime
+# USER, and hadolint rules. Requires hadolint when CI=true; skips with an
+# install hint locally if hadolint is not on PATH.
+dockerfile-check: ## Validate Dockerfile invariants and run hadolint
+	./scripts/check_dockerfile.sh
+	./scripts/check_dockerfile_test.sh
+	@if command -v hadolint >/dev/null 2>&1; then \
+		hadolint Dockerfile; \
+	elif [ "$${CI:-}" = "true" ]; then \
+		echo "error: hadolint is required when CI=true" >&2; \
+		exit 1; \
+	else \
+		echo "warning: hadolint not found on PATH; skipping hadolint check (install: https://github.com/hadolint/hadolint/releases)"; \
+	fi
+
 # Builds the frontend up front: `check` and `test` render templates against the
 # manifest, so on a clean checkout they fail without it (CI builds separately).
-verify: ensure-uv .env frontend-build ## Run lint, checks, tests, and e2e used in CI
-	$(MAKE) lint typecheck check test e2e
+verify: ensure-uv .env frontend-build ## Run lint, static checks, tests, and e2e used in CI
+	$(MAKE) lint typecheck conventions-check dockerfile-check check test e2e
 
 # Frontend
 frontend-install: ## Install Node.js dependencies
