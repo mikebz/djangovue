@@ -5,7 +5,7 @@
 # https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
 FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 
-FROM cgr.dev/chainguard/node:latest-dev@sha256:bba4022cf28bf11aba10a9eba3c75a19ecfa1409fd564bba53dbdf7887cd693d AS frontend-builder
+FROM cgr.dev/chainguard/node:latest-dev@sha256:e8014aed480534a791f45851838cdf4ce39ddcf0e01b2b3b34ed6a442dc0e1af AS frontend-builder
 
 # Build-only stage; Chainguard's node image defaults to a non-root user that
 # cannot create /app, and only frontend/dist/ is copied into the final stage.
