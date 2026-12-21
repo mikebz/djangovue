@@ -3,7 +3,7 @@
 # uv's official image holds just the uv and uvx binaries. It is declared as a
 # stage so it is pinned by version and digest like the base images below.
 # https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
-FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 FROM cgr.dev/chainguard/node:latest-dev@sha256:bba4022cf28bf11aba10a9eba3c75a19ecfa1409fd564bba53dbdf7887cd693d AS frontend-builder
 
