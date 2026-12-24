@@ -38,9 +38,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
 # curl backs the HEALTHCHECK below. No compiler is installed: every Python
-# dependency ships a pure-Python wheel. Debian removes superseded package
-# versions from its apt repositories on security updates, so pinning an exact
-# curl version breaks builds; the base image is already pinned by digest above.
+# dependency ships a prebuilt wheel, and the psycopg-binary wheel bundles libpq.
+# Debian removes superseded package versions from its apt repositories on
+# security updates, so pinning an exact curl version breaks builds; the base
+# image is already pinned by digest above.
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
@@ -57,7 +58,7 @@ WORKDIR /app
 # sync once its source is in place.
 # https://docs.astral.sh/uv/guides/integration/docker/
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project --no-cache
+RUN uv sync --frozen --no-dev --extra postgres --no-install-project --no-cache
 
 # Copy only runtime Python files (plus README.md, which hatchling reads via
 # pyproject.toml's `readme` field during the second sync) so frontend sources
@@ -66,7 +67,7 @@ RUN uv sync --frozen --no-dev --no-install-project --no-cache
 COPY manage.py README.md ./
 COPY djangovue/ ./djangovue/
 COPY backend/ ./backend/
-RUN uv sync --frozen --no-dev --no-cache
+RUN uv sync --frozen --no-dev --extra postgres --no-cache
 
 # Copy built frontend from previous stage
 COPY --from=frontend-builder /app/frontend/dist/ ./frontend/dist/
