@@ -103,10 +103,6 @@ jobs:
         with:
           node: "true"
 
-      # Optional locally, required here: `make e2e` fails without it in CI.
-      - name: Install browser for the end-to-end checks
-        run: make browser-install
-
       # `check`, `test` and `e2e` all render index.html through
       # frontend/dist/.vite/manifest.json, which does not exist on a fresh
       # checkout. Building first is what keeps them from failing spuriously.

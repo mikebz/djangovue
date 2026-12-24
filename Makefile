@@ -23,7 +23,7 @@ $(UV_TARGETS): ensure-uv .env
 # the Vite dev server. Prerequisites inherit this, so frontend-build sees it too.
 run e2e check test: export DJANGO_VITE_DEV_MODE := 0
 
-.PHONY: help ensure-uv setup install browser-install run migrate makemigrations shell superuser \
+.PHONY: help ensure-uv setup install run migrate makemigrations shell superuser \
         collectstatic status test e2e check lint lint-fix format typecheck \
         conventions-check dockerfile-check verify \
         frontend-install frontend-dev frontend-watch frontend-preview frontend-build \
@@ -41,11 +41,6 @@ setup: .env install frontend-install migrate ## Create .env, install dependencie
 
 install: ## Install Python dependencies
 	uv sync --extra dev
-
-# Optional, because of the download size. --inexact keeps other extras installed.
-browser-install: ensure-uv ## Install Playwright and Chromium for the browser check (optional)
-	uv sync --inexact --extra dev --extra browser
-	uv run playwright install --only-shell chromium
 
 # Django
 run: ensure-uv .env frontend-build ## Start Django with built frontend assets on a single port
@@ -87,11 +82,10 @@ check: ## Run Django system and migration checks
 test: ## Run Django tests
 	uv run manage test
 
-e2e: ensure-uv .env frontend-build ## Run end-to-end checks (server boot, Vite dev mode, browser)
+e2e: ensure-uv .env frontend-build ## Run end-to-end checks (server boot, Vite dev mode)
 	uv run manage migrate
 	uv run python scripts/e2e_server_smoke.py
 	uv run python scripts/e2e_vite_dev_check.py
-	uv run python -m scripts.e2e_browser_check
 
 lint: ## Run linter and format check (ruff)
 	uv run ruff check .

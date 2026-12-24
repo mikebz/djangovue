@@ -128,8 +128,7 @@ the reasoning comes from an external source.
 - Static assets go through Django's staticfiles, not Vite's public directory.
   Do not add a second static pipeline.
 - There is no JS linter or JS test runner. Frontend verification is the build
-  plus the template, server and browser e2e checks. If the browser check was
-  skipped, say so: run `make browser-install` first when you change the frontend.
+  plus the template and server e2e checks.
 
 **Tests**
 

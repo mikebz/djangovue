@@ -259,34 +259,6 @@ def fetch_page(
         return exc.code, ""
 
 
-def start_server(host: str, port: int, log: IO[bytes]) -> subprocess.Popen[bytes]:
-    """Start `manage.py runserver --noreload` in its own process group.
-
-    Args:
-        host: Hostname, IPv4 address, or IPv6 literal to bind.
-        port: TCP port number to bind.
-        log: Binary file that receives the server's stdout and stderr.
-
-    Returns:
-        The server process, to be stopped with `stop_process_group`.
-
-    """
-    return subprocess.Popen(
-        [
-            sys.executable,
-            str(BASE_DIR / "manage.py"),
-            "runserver",
-            "--noreload",
-            f"{format_addrport_host(host)}:{port}",
-        ],
-        cwd=BASE_DIR,
-        env={**os.environ, "PYTHONUNBUFFERED": "1"},
-        stdout=log,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
-
-
 def wait_for_server(
     url: str,
     process: subprocess.Popen[bytes],
@@ -403,7 +375,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     # Server output goes to an unnamed temporary file rather than a pipe: an
     # unread pipe can fill and block runserver, and nothing is left in /tmp.
     with tempfile.TemporaryFile() as log:
-        process = start_server(args.host, args.port, log)
+        process = subprocess.Popen(
+            [
+                sys.executable,
+                str(BASE_DIR / "manage.py"),
+                "runserver",
+                "--noreload",
+                f"{addrport_host}:{args.port}",
+            ],
+            cwd=BASE_DIR,
+            env={**os.environ, "PYTHONUNBUFFERED": "1"},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         try:
             failure = wait_for_server(url, process)
         finally:
