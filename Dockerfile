@@ -38,10 +38,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
 # curl backs the HEALTHCHECK below. No compiler is installed: every Python
-# dependency ships a prebuilt wheel, and psycopg's bundles libpq. Debian removes
-# superseded package versions from its apt repositories on security updates, so
-# pinning an exact curl version breaks builds; the base image is already pinned
-# by digest above.
+# dependency ships a prebuilt wheel, and the psycopg-binary wheel bundles libpq.
+# Debian removes superseded package versions from its apt repositories on
+# security updates, so pinning an exact curl version breaks builds; the base
+# image is already pinned by digest above.
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \

@@ -181,7 +181,7 @@ Required:
 Optional:
 - `CSRF_TRUSTED_ORIGINS`: Comma-separated trusted origins for CSRF protection. Required on HTTPS. E.g. `https://*.run.app` for Cloud Run HTTPS, or `http://*.run.app,https://*.run.app` to support both HTTP and HTTPS.
 - `DEBUG`: `1/true` for development mode, defaults to `0`.
-- `DATABASE_URL`: Database connection URL. Defaults to local SQLite. `postgres://` URLs need the `postgres` extra, which the Docker image and `uv sync --extra dev` include. For any other install, add it with `uv sync --extra postgres`.
+- `DATABASE_URL`: Database connection URL. Defaults to local SQLite. `postgres://` URLs need the `postgres` extra, which the Docker image and `uv sync --extra dev` include. Production installs without the dev tools can use `uv sync --extra postgres`.
 - `DB_CONN_MAX_AGE`: Database persistent connection age in seconds (default `60`).
 - `LOG_LEVEL`: Logging threshold for Django and application logs: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` (case-insensitive, default `INFO`). Invalid values stop startup with `ImproperlyConfigured`.
 - `SECURE_SSL_REDIRECT`: Force HTTPS redirects (defaults to `0`, set to `1` in TLS-terminated production).
