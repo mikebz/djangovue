@@ -31,7 +31,7 @@
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
 }
 
 .hero {
@@ -41,7 +41,6 @@
   border-radius: 1.5rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(14px);
 }
 
 .eyebrow {
@@ -63,25 +62,32 @@ h1 {
 
 .lede {
   margin: 1.25rem 0 0;
-  max-width: 34rem;
   font-size: 1.05rem;
   line-height: 1.65;
   color: var(--color-ink-soft);
 }
 
+/*
+ * One column or three equal ones, rather than wrapping: a wrapped row leaves
+ * the links at uneven widths with one on its own line.
+ */
 .actions {
-  display: flex;
+  display: grid;
   gap: 0.75rem;
-  flex-wrap: wrap;
   margin-top: 2rem;
+}
+
+@media (min-width: 40rem) {
+  .actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .actions a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 10rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.85rem 0.5rem;
   border-radius: 999px;
   text-decoration: none;
   font-weight: 700;
@@ -109,5 +115,16 @@ h1 {
   outline-offset: 2px;
   transform: translateY(-1px);
   box-shadow: var(--shadow-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions a {
+    transition: none;
+  }
+
+  .actions a:hover,
+  .actions a:focus-visible {
+    transform: none;
+  }
 }
 </style>
