@@ -24,11 +24,17 @@ manage = "djangovue.cli:main"
 
 [project.optional-dependencies]
 dev = [
+    # Installed for development too, so a postgres:// DATABASE_URL in .env works
+    # after `make setup` and the tests can load the backend.
+    "djangovue[postgres]",
     "ruff>=0.17.8",
     "mypy>=2.4.1",
     # Django ships no inline annotations; these stubs are what make the
     # `disallow_untyped_defs` type check meaningful across Django call sites.
     "django-stubs[compatible-mypy]>=6.1.3",
+]
+postgres = [
+    "psycopg[binary]>=3.3.11",
 ]
 
 [build-system]

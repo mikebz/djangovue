@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.db.utils import load_backend
 from django.test import SimpleTestCase
 
 from backend.tests.helpers import reload_prod_settings, reload_settings
@@ -110,6 +111,27 @@ class SettingsModuleTest(SimpleTestCase):
         )
         self.assertEqual(project_settings.DATABASES["default"]["NAME"], ":memory:")
         self.assertEqual(project_settings.DATABASES["default"]["CONN_MAX_AGE"], 120)
+
+    def test_postgres_url_loads_database_backend(self) -> None:
+        """Intent: a postgres DATABASE_URL works with the installed dependencies.
+
+        Steps:
+            1. Reload production settings with a postgres:// DATABASE_URL.
+            2. Load the database backend the URL selects.
+
+        Verification:
+            The PostgreSQL backend is selected, and loading it does not raise
+            for a missing driver.
+        """
+        reload_prod_settings(
+            self,
+            {"DATABASE_URL": "postgres://user:password@localhost:5432/djangovue"},
+        )
+        engine = project_settings.DATABASES["default"]["ENGINE"]
+        self.assertEqual(engine, "django.db.backends.postgresql")
+        # Django imports the driver when the backend module loads, and raises
+        # ImproperlyConfigured if it is missing.
+        load_backend(engine)
 
     def test_production_security_settings_wiring(self) -> None:
         """Intent: environment flags wire proxy SSL, secure cookies, redirects, and CSRF origins.

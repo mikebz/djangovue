@@ -229,6 +229,36 @@ def check_container_filesystem() -> list[str]:
     return problems
 
 
+def check_postgres_driver() -> list[str]:
+    """Verify the image can load Django's PostgreSQL backend.
+
+    `manage.py check` imports the driver but opens no connection, so this needs
+    no database server.
+
+    Returns:
+        A description of the failure; empty when the backend loads.
+
+    """
+    check = subprocess.run(
+        [
+            "docker",
+            "exec",
+            "--env",
+            "DATABASE_URL=postgres://user:password@localhost:5432/djangovue",
+            CONTAINER_NAME,
+            "python",
+            "manage.py",
+            "check",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if check.returncode != 0:
+        detail = (check.stderr or check.stdout).strip()
+        return [f"manage.py check with a postgres DATABASE_URL failed: {detail}"]
+    return []
+
+
 def container_running() -> bool:
     """Report whether the smoke-test container is still running.
 
@@ -301,6 +331,7 @@ def main() -> int:
         if not args.url:
             problems.extend(check_production_guards(base_url))
             problems.extend(check_container_filesystem())
+            problems.extend(check_postgres_driver())
         if problems:
             print("Smoke test failed:")
             print("- " + "\n- ".join(problems))
