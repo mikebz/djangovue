@@ -30,6 +30,10 @@ dev = [
     # `disallow_untyped_defs` type check meaningful across Django call sites.
     "django-stubs[compatible-mypy]>=6.1.3",
 ]
+# Opt-in: drives the browser check in `make e2e`. `make browser-install` adds it.
+browser = [
+    "playwright>=1.66.1",
+]
 # Opt-in: development and the tests use SQLite. The Docker image installs this.
 postgres = [
     "psycopg[binary]>=3.3.11",
@@ -77,6 +81,7 @@ files = [
     "manage.py",
     "scripts/check_conventions.py",
     "scripts/check_dockerfile.py",
+    "scripts/e2e_browser_check.py",
     "scripts/e2e_docker_smoke.py",
     "scripts/e2e_server_smoke.py",
     "scripts/e2e_vite_dev_check.py",

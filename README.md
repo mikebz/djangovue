@@ -124,6 +124,7 @@ make lint           # Run code linter (ruff)
 make format         # Format code (ruff)
 make check          # Run Django system and migration checks
 make verify         # Run lint, static checks, tests, and e2e
+make browser-install # Optional: add the browser that e2e uses to check that Vue renders
 ```
 
 ### Frontend commands:
