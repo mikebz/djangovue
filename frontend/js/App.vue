@@ -2,11 +2,10 @@
   <!-- Main application component representing the entry point for the Vue app -->
   <main class="app-shell">
     <section class="hero">
-      <p class="eyebrow">Starter template</p>
-      <h1>Django + Vue</h1>
+      <p class="eyebrow">Django + Vue</p>
+      <h1>Quick start</h1>
       <p class="lede">
-        Django 6 serves this page and Vue 3 renders it, with Vite building the
-        assets. One repository, one backend service, one frontend build.
+        A pragmatic default for shipping web apps fast with Django 6, Vue 3, and modern tooling. Delivers a pre-validated, connected starter with minimal configuration overhead—a proven path to launch without complex infrastructure upfront.
       </p>
       <div class="actions">
         <a
@@ -14,13 +13,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="primary-action"
-          >GitHub</a
-        >
-        <a
-          href="https://docs.djangoproject.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Django docs</a
+          >GitHub Repository</a
         >
         <a href="https://vuejs.org/" target="_blank" rel="noopener noreferrer"
           >Vue docs</a
@@ -61,9 +54,10 @@
 
 h1 {
   margin: 0;
-  font-size: clamp(2.25rem, 7vw, 4.5rem);
-  line-height: 1.05;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 0.95;
   letter-spacing: -0.04em;
+  text-transform: uppercase;
 }
 
 .lede {
@@ -74,8 +68,8 @@ h1 {
 }
 
 /*
- * Explicit column counts rather than wrapping: four links divide evenly into
- * one, two, or four columns, so no row is left with an orphan or a gap.
+ * One column or three equal ones, rather than wrapping: a wrapped row leaves
+ * the links at uneven widths with one on its own line.
  */
 .actions {
   display: grid;
@@ -83,15 +77,9 @@ h1 {
   margin-top: 2rem;
 }
 
-@media (min-width: 24rem) {
+@media (min-width: 40rem) {
   .actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 44rem) {
-  .actions {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
