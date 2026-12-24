@@ -116,5 +116,7 @@ Vite dev server.
 
 Those run under `runserver` or Vite. `make docker-smoke` covers the deployed
 path: it starts the built image (gunicorn, `DEBUG` off, WhiteNoise) and checks
-`/healthz`, the page, and every static asset the page links. CI runs it in the
-Docker job.
+`/healthz`, the page, and every static asset the page links. It also checks that
+the image can load Django's PostgreSQL backend; the driver is not part of the
+development install, so the unit tests do not cover it. CI runs it in the Docker
+job.
