@@ -129,6 +129,12 @@ the reasoning comes from an external source.
   Do not add a second static pipeline.
 - There is no JS linter or JS test runner. Frontend verification is the build
   plus the template and server e2e checks.
+- The automated checks never run the page's JavaScript, so they pass even if Vue
+  crashes and the page is blank. After any change that can affect the page,
+  including Vue or Vite updates, open the built page in your own browser at
+  desktop and phone widths. Check that it renders with no console errors, and
+  say in the pull request what you checked. If you have no browser, say that
+  instead. Do not add a browser dependency to this repository.
 
 **Tests**
 
