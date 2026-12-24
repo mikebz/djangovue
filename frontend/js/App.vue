@@ -2,10 +2,11 @@
   <!-- Main application component representing the entry point for the Vue app -->
   <main class="app-shell">
     <section class="hero">
-      <p class="eyebrow">Django + Vue</p>
-      <h1>Quick start</h1>
+      <p class="eyebrow">Starter template</p>
+      <h1>Django + Vue</h1>
       <p class="lede">
-        A pragmatic default for shipping web apps fast with Django 6, Vue 3, and modern tooling. Delivers a pre-validated, connected starter with minimal configuration overhead—a proven path to launch without complex infrastructure upfront.
+        Django 6 serves this page and Vue 3 renders it, with Vite building the
+        assets. One repository, one backend service, one frontend build.
       </p>
       <div class="actions">
         <a
@@ -13,7 +14,13 @@
           target="_blank"
           rel="noopener noreferrer"
           class="primary-action"
-          >GitHub Repository</a
+          >GitHub</a
+        >
+        <a
+          href="https://docs.djangoproject.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Django docs</a
         >
         <a href="https://vuejs.org/" target="_blank" rel="noopener noreferrer"
           >Vue docs</a
@@ -31,7 +38,7 @@
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
 }
 
 .hero {
@@ -41,7 +48,6 @@
   border-radius: 1.5rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(14px);
 }
 
 .eyebrow {
@@ -55,33 +61,45 @@
 
 h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 7vw, 4.5rem);
-  line-height: 0.95;
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+  line-height: 1.05;
   letter-spacing: -0.04em;
-  text-transform: uppercase;
 }
 
 .lede {
   margin: 1.25rem 0 0;
-  max-width: 34rem;
   font-size: 1.05rem;
   line-height: 1.65;
   color: var(--color-ink-soft);
 }
 
+/*
+ * Explicit column counts rather than wrapping: four links divide evenly into
+ * one, two, or four columns, so no row is left with an orphan or a gap.
+ */
 .actions {
-  display: flex;
+  display: grid;
   gap: 0.75rem;
-  flex-wrap: wrap;
   margin-top: 2rem;
+}
+
+@media (min-width: 24rem) {
+  .actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 44rem) {
+  .actions {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .actions a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 10rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.85rem 0.5rem;
   border-radius: 999px;
   text-decoration: none;
   font-weight: 700;
@@ -109,5 +127,16 @@ h1 {
   outline-offset: 2px;
   transform: translateY(-1px);
   box-shadow: var(--shadow-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions a {
+    transition: none;
+  }
+
+  .actions a:hover,
+  .actions a:focus-visible {
+    transform: none;
+  }
 }
 </style>
